@@ -223,11 +223,14 @@
 }
 
 @keyframes brake-pulse {
-  0%, 100% {
-    opacity: 0.9;
+  0%, 40% {
+    opacity: 1;
   }
-  50% {
-    opacity: 0.45;
+  52%, 90% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 1;
   }
 }
 
@@ -244,7 +247,7 @@
 }
 
 .animate-brake-pulse {
-  animation: brake-pulse 1.1s ease-in-out infinite;
+  animation: brake-pulse 0.48s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

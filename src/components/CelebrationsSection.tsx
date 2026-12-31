@@ -99,26 +99,40 @@ function EventCard({
             Where
           </dt>
           <dd className="text-[#4a2316]">
-            <span className="block font-medium">{event.venueName}</span>
-            {event.venueAddress && (
-              <span className="block text-[15px] text-[#7a4a32]">{event.venueAddress}</span>
+            {isSafeHttpUrl(event.mapsUrl) ? (
+              <a
+                href={event.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-start gap-1.5 text-left transition-colors duration-200 hover:text-[#5a0b18]"
+              >
+                <span>
+                  <span className="block font-medium underline decoration-[#c39236]/75 underline-offset-4 group-hover:decoration-[#5a0b18]">
+                    {event.venueName}
+                  </span>
+                  {event.venueAddress && (
+                    <span className="block text-[15px] text-[#7a4a32] group-hover:text-[#5a0b18]/85">
+                      {event.venueAddress}
+                    </span>
+                  )}
+                </span>
+                <MapPin
+                  className="mt-1 h-3.5 w-3.5 shrink-0 text-[#c39236] transition-transform duration-200 group-hover:translate-y-[-1px] group-hover:text-[#5a0b18]"
+                  aria-hidden="true"
+                />
+              </a>
+            ) : (
+              <>
+                <span className="block font-medium">{event.venueName}</span>
+                {event.venueAddress && (
+                  <span className="block text-[15px] text-[#7a4a32]">{event.venueAddress}</span>
+                )}
+              </>
             )}
           </dd>
         </dl>
 
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          {isSafeHttpUrl(event.mapsUrl) && (
-            <a
-              href={event.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[#5a0b18] px-5 py-2 font-display text-[11px] tracking-[0.14em] uppercase text-[#f0c865] shadow-sm transition-colors duration-200 hover:bg-[#7a1527] whitespace-nowrap shrink-0"
-            >
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              Location
-            </a>
-          )}
-
+        <div className="mt-5 flex flex-wrap items-center gap-4">
           <button
             type="button"
             onClick={handleDownload}
