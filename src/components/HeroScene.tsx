@@ -126,11 +126,10 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
   const mist = segment(progress, 0.6, 0.94);
   const namesFade = segment(progress, 0.42, 0.64);
   const hintFade = segment(progress, 0, 0.12);
-  const darshanamReveal = easeOut(segment(progress, 0.64, 0.88));
-  const gopuramFade = easeIn(segment(progress, 0.72, 0.92));
+  const flashOpacity = easeIn(segment(progress, 0.84, 1.0)) * 0.25;
 
-  const gopuramY = (1 - rise) * 42 - zoom * 16;
-  const gopuramScale = 0.96 + rise * 0.08 + zoom * 5.2;
+  const gopuramY = (1 - rise) * 42 - zoom * 12;
+  const gopuramScale = 0.96 + rise * 0.08 + zoom * 2.95;
 
   return (
     <section
@@ -257,7 +256,6 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
           style={{
             transformOrigin: '50% 78%',
             transform: `translate3d(-50%, ${gopuramY}%, 0) scale(${gopuramScale})`,
-            opacity: Math.max(0, 1 - gopuramFade),
             filter: 'drop-shadow(0 -8px 26px rgba(255, 232, 178, 0.35))',
           }}
         >
@@ -360,37 +358,15 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
           </a>
         </div>
 
-        {/* Layer 8: Crisp full-resolution Sri Lakshmi Narasimha Swamy Darshanam inside the Yadagirigutta sanctum */}
+        {/* Layer 8: Delicate warm doorway glow as the temple seamlessly hands off to #invite */}
         <div
-          className="pointer-events-none absolute inset-0 z-[15] flex flex-col items-center justify-center bg-[#180f0a] will-change-transform"
+          className="pointer-events-none absolute inset-0 z-10"
           style={{
-            opacity: darshanamReveal,
+            opacity: flashOpacity,
+            background: 'radial-gradient(circle at 50% 55%, #fffaf0, #f7e6c6)',
           }}
-          aria-hidden={darshanamReveal < 0.2}
-        >
-          <div
-            className="relative h-full w-full overflow-hidden will-change-transform"
-            style={{
-              transform: `scale(${0.92 + darshanamReveal * 0.08})`,
-            }}
-          >
-            <img
-              src={GENERATED_ASSETS.lakshmiNarasimha}
-              alt="Sri Lakshmi Narasimha Swamy inside the Yadagirigutta sanctum"
-              loading="eager"
-              decoding="sync"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover object-center"
-            />
-            <div
-              className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#180b06]/90 via-[#180b06]/40 to-transparent"
-              aria-hidden="true"
-            />
-            <p className="absolute inset-x-0 bottom-8 text-center font-display text-[12px] tracking-[0.2em] uppercase text-[#f0c865] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-              Sri Lakshmi Narasimha Swamy
-            </p>
-          </div>
-        </div>
+          aria-hidden="true"
+        />
       </div>
     </section>
   );

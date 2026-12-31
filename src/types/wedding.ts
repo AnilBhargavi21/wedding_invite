@@ -177,4 +177,4 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   ],
 };
 
-export const STORAGE_KEY = 'royal_temple_wedding_invite_v4';
+export const STORAGE_KEY = 'royal_temple_wedding_invite_v5';
