@@ -131,16 +131,16 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
       >
         <ScallopedArchTop fill="#fff7e6" stroke="#c39236" />
         <div className="-mt-1 bg-[#fff7e6] border-x-[2px] border-[#c39236] px-4 pt-1 pb-16 min-h-[420px] flex flex-col items-center justify-center text-center">
-          {/* 1. Sacred Lord Ganapathi emblem */}
-          <div {...revealClass(0)} className={`${revealClass(0).className} mb-2`}>
+          {/* 1. Sacred simple Lord Ganesh icon (pure transparent WebP, blends seamlessly) */}
+          <div {...revealClass(0)} className={`${revealClass(0).className} mb-3`}>
             {!ganapathiFailed ? (
               <img
                 src={GENERATED_ASSETS.ganapathiEmblem}
-                alt="Lord Ganapathi"
+                alt="Lord Ganesh"
                 loading="eager"
                 referrerPolicy="no-referrer"
                 onError={() => setGanapathiFailed(true)}
-                className="mx-auto h-24 w-24 object-contain mix-blend-multiply"
+                className="mx-auto h-20 w-20 object-contain"
               />
             ) : (
               <p className="font-display text-[13px] tracking-[0.18em] uppercase text-[#a87522]">

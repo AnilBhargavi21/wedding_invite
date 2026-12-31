@@ -23,6 +23,11 @@ function easeOut(value: number): number {
   return 1 - Math.pow(1 - value, 3);
 }
 
+function smoothstep(value: number): number {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
+}
+
 export function HeroScene({config, revealed = true}: HeroSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const autoScrolledRef = useRef(false);
@@ -55,16 +60,16 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
       rafId = 0;
       target = computeTarget();
       const diff = target - current;
-      if (Math.abs(diff) < 0.0006) {
+      if (Math.abs(diff) < 0.0005) {
         current = target;
       } else {
-        current += diff * 0.14;
+        current += diff * 0.1;
         rafId = window.requestAnimationFrame(tick);
       }
       setProgress(current);
 
       // Reset auto-scroll arm if user scrolls back up to revisit the temple
-      if (current < 0.5) {
+      if (current < 0.52) {
         autoScrolledRef.current = false;
         if (autoTimerRef.current !== null) {
           window.clearTimeout(autoTimerRef.current);
@@ -72,8 +77,8 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
         }
       }
 
-      // Gently glide straight into #invite after a brief darshanam pause
-      if (current >= 0.9 && !autoScrolledRef.current && autoTimerRef.current === null) {
+      // Gently glide straight into #invite after a calm darshanam pause
+      if (current >= 0.93 && !autoScrolledRef.current && autoTimerRef.current === null) {
         autoTimerRef.current = window.setTimeout(() => {
           autoTimerRef.current = null;
           const inviteEl = document.getElementById('invite');
@@ -81,12 +86,12 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
           if (!inviteEl || !heroEl) return;
           const rect = heroEl.getBoundingClientRect();
           const maxScroll = Math.max(1, heroEl.offsetHeight - window.innerHeight);
-          const stillNearEnd = -rect.top / maxScroll >= 0.85;
+          const stillNearEnd = -rect.top / maxScroll >= 0.88;
           if (stillNearEnd && rect.bottom > window.innerHeight * 0.25) {
             autoScrolledRef.current = true;
             inviteEl.scrollIntoView({behavior: 'smooth', block: 'start'});
           }
-        }, 1050);
+        }, 1250);
       }
     };
 
@@ -114,29 +119,35 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
     };
   }, []);
 
-  // Exact reference-style 2-phase choreography:
-  // Phase 1 (0 -> 0.56): Yadagirigutta gopuram rises majestically from low horizon (44% -> 0%);
-  //                      banana trees rise up beside it; couple names drift gracefully upward.
-  // Phase 2 (0.56 -> 1.0): Gopuram scales huge (1 -> 5.8) straight through its glowing golden doorway;
-  //                        banana trees part wide left/right; subtle golden bloom transitions cleanly into #invite.
-  const rise = easeOut(segment(progress, 0, 0.56));
-  const treesRise = easeOut(segment(progress, 0.06, 0.48));
-  const zoom = easeIn(segment(progress, 0.54, 1.0));
-  const cloudPart = segment(progress, 0, 0.9);
-  const mist = segment(progress, 0.6, 0.94);
-  const namesFade = segment(progress, 0.42, 0.64);
+  // 2-phase choreography:
+  // Phase 1 (0 -> 0.48): Yadagirigutta gopuram rises majestically from low horizon;
+  //                      banana trees rise beside it; couple names drift upward.
+  // Phase 2 (0.46 -> 1.0): Gopuram zooms smoothly directly into the INNER golden doorway arch
+  //                        where Yadadri Sri Lakshmi Narasimha Swamy sharpens seamlessly via GPU opacity.
+  const rise = easeOut(segment(progress, 0, 0.48));
+  const treesRise = easeOut(segment(progress, 0.05, 0.44));
+  const zoom = smoothstep(segment(progress, 0.42, 0.98));
+  const cloudPart = segment(progress, 0, 0.88);
+  const mist = segment(progress, 0.56, 0.92);
+  const namesFade = segment(progress, 0.36, 0.58);
   const hintFade = segment(progress, 0, 0.12);
-  const flashOpacity = easeIn(segment(progress, 0.84, 1.0)) * 0.25;
+  const flashOpacity = easeIn(segment(progress, 0.93, 1.0)) * 0.18;
 
-  const gopuramY = (1 - rise) * 42 - zoom * 12;
-  const gopuramScale = 0.96 + rise * 0.08 + zoom * 2.95;
+  // Silky GPU-only crossfade inside the inner golden arch (never animates CSS filter):
+  // Distant view stays softly veiled/blurred inside the golden light; zooming reveals crisp darshanam well before auto-scroll.
+  const idolClarity = smoothstep(segment(progress, 0.4, 0.82));
+  const goldenVeilOpacity = (1 - idolClarity) * 0.62;
+
+  const gopuramY = (1 - rise) * 40;
+  const gopuramRiseToCenter = -zoom * 36;
+  const gopuramScale = 0.96 + rise * 0.08 + zoom * 5.1;
 
   return (
     <section
       ref={sectionRef}
       id="hero"
       aria-labelledby="coupleNames"
-      className="relative w-full h-[250svh] bg-[#1a5da3]"
+      className="relative w-full h-[280svh] bg-[#1a5da3]"
     >
       {/* Sticky full-viewport stage */}
       <div className="sticky top-0 h-[100svh] min-h-[600px] w-full overflow-hidden">
@@ -250,26 +261,94 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
           </div>
         </div>
 
-        {/* Layer 4: Yadagirigutta Black Granite & Gold Vimana Gopuram — crisp architectural cutout rising & zooming open! */}
+        {/* Soft golden temple aura behind the gopuram (keeps zoom buttery 60fps with zero filter repaint) */}
         <div
-          className="pointer-events-none absolute left-1/2 bottom-0 z-[5] w-[96%] aspect-[3/4] max-h-[76svh] will-change-transform"
+          className="pointer-events-none absolute left-1/2 bottom-[8%] z-[4] w-[88%] max-w-[540px] aspect-square -translate-x-1/2 rounded-full"
           style={{
-            transformOrigin: '50% 78%',
-            transform: `translate3d(-50%, ${gopuramY}%, 0) scale(${gopuramScale})`,
-            filter: 'drop-shadow(0 -8px 26px rgba(255, 232, 178, 0.35))',
+            background:
+              'radial-gradient(circle at 50% 50%, rgba(255, 232, 178, 0.38) 0%, rgba(255, 214, 132, 0.14) 48%, transparent 74%)',
+            opacity: Math.max(0, 1 - zoom),
+          }}
+          aria-hidden="true"
+        />
+
+        {/* Layer 4: Yadagirigutta Black Granite & Gold Vimana Gopuram — Yadadri idol seated inside the inner golden doorway arch */}
+        <div
+          className="pointer-events-none absolute left-1/2 bottom-0 z-[5] w-[96%] aspect-[896/1200] max-h-[76svh] will-change-transform"
+          style={{
+            transformOrigin: '51.04% 81.0%',
+            transform: `translate3d(-50%, calc(${gopuramY}% + ${gopuramRiseToCenter}svh), 0) scale(${gopuramScale})`,
           }}
         >
           {!archError ? (
-            <img
-              src={config.gopuramImageUrl}
-              alt="Yadagirigutta Sri Lakshmi Narasimha Swamy temple gopuram and golden entrance arch"
-              loading="eager"
-              decoding="sync"
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              onError={() => setArchError(true)}
-              className="h-full w-full object-contain object-bottom"
-            />
+            <div className="relative h-full w-full">
+              <img
+                src={config.gopuramImageUrl}
+                alt="Yadagirigutta Sri Lakshmi Narasimha Swamy temple gopuram and golden entrance arch"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                referrerPolicy="no-referrer"
+                onError={() => setArchError(true)}
+                className="h-full w-full object-fill"
+              />
+              {/* Exact inner golden doorway opening (above the steps, framed by the carved pillars & upper Makara Toranam relief arch) */}
+              <div
+                className="pointer-events-none absolute overflow-hidden"
+                style={{
+                  left: '47.47%',
+                  top: '76.44%',
+                  width: '7.14%',
+                  height: '9.11%',
+                }}
+              >
+                {/* Static soft-blurred base layer (GPU-friendly, never re-blurred per frame) */}
+                <img
+                  src={GENERATED_ASSETS.lakshmiNarasimha}
+                  alt=""
+                  aria-hidden="true"
+                  loading="eager"
+                  decoding="sync"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{
+                    filter: 'blur(2.5px) brightness(1.06)',
+                    opacity: 1 - idolClarity,
+                  }}
+                />
+                {/* Crisp Yadadri Sri Lakshmi Narasimha Swamy layer fading in smoothly via pure GPU opacity */}
+                <img
+                  src={GENERATED_ASSETS.lakshmiNarasimha}
+                  alt="Sri Lakshmi Narasimha Swamy idol inside the Yadagirigutta inner sanctum arch"
+                  loading="eager"
+                  decoding="sync"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 h-full w-full object-cover will-change-[opacity]"
+                  style={{
+                    opacity: idolClarity,
+                  }}
+                />
+                {/* Warm distant golden lamp veil that gently parts as you enter the sanctum */}
+                <div
+                  className="pointer-events-none absolute inset-0 will-change-[opacity]"
+                  style={{
+                    opacity: goldenVeilOpacity,
+                    background:
+                      'radial-gradient(circle at 50% 45%, rgba(255,226,140,0.82) 0%, rgba(228,166,46,0.58) 65%, rgba(164,104,18,0.45) 100%)',
+                  }}
+                  aria-hidden="true"
+                />
+                {/* Subtle recessed sanctum depth shadow under the inner lintel and side pillars */}
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    boxShadow:
+                      'inset 0 6px 10px rgba(42,16,0,0.5), inset 4px 0 6px rgba(48,20,0,0.34), inset -4px 0 6px rgba(48,20,0,0.34)',
+                  }}
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
           ) : (
             <div className="h-full w-full bg-gradient-to-t from-[#2a2826] via-[#4a443b] to-[#d8ad4c]" />
           )}

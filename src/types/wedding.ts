@@ -58,9 +58,9 @@ export const GENERATED_ASSETS = {
   bananaLeaves: './src/assets/images/banana_leaves_frame_1798723273023.jpg',
   naturalToran: './src/assets/images/natural_toran_1798723271706.jpg',
   naturalClouds: './src/assets/images/natural_clouds_1798723271006.jpg',
-  ganapathiEmblem: './src/assets/images/ganapathi_emblem_1798723591157.jpg',
+  ganapathiEmblem: './src/assets/images/ganesh_icon.webp',
   templePillar: './src/assets/images/temple_pillar_1798723591355.jpg',
-  lakshmiNarasimha: './src/assets/images/narasimha_idol_sanctum_1798724197175.jpg',
+  lakshmiNarasimha: './src/assets/images/yadadri_idol_arch.webp',
   marigoldEvent: './src/assets/images/marigold_event_1798719313937.jpg',
   mandapWedding: './src/assets/images/mandap_wedding_1798719316395.jpg',
   couplePortrait: './src/assets/images/couple_portrait_1798719315661.jpg',
@@ -177,4 +177,4 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   ],
 };
 
-export const STORAGE_KEY = 'royal_temple_wedding_invite_v5';
+export const STORAGE_KEY = 'royal_temple_wedding_invite_v7';
