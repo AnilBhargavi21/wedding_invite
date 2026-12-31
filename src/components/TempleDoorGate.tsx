@@ -16,7 +16,7 @@ export function TempleDoorGate({config, isOpen, onOpen}: TempleDoorGateProps) {
       setHidden(false);
       return;
     }
-    const timer = window.setTimeout(() => setHidden(true), 1550);
+    const timer = window.setTimeout(() => setHidden(true), 1080);
     return () => window.clearTimeout(timer);
   }, [isOpen]);
 
@@ -29,14 +29,16 @@ export function TempleDoorGate({config, isOpen, onOpen}: TempleDoorGateProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Wedding invitation cover"
-      className={`fixed inset-0 z-50 flex justify-center bg-[#220409]/95 door-gate-fade ${
-        isOpen ? 'doors-open opacity-0 pointer-events-none' : 'opacity-100'
+      className={`fixed inset-0 z-50 flex justify-center door-gate-fade ${
+        isOpen ? 'doors-open opacity-0 pointer-events-none' : 'bg-[#220409]/55 opacity-100'
       }`}
     >
-      <div className="relative w-full max-w-[460px] h-full overflow-hidden door-perspective bg-[#1c0408] shadow-[0_0_90px_rgba(0,0,0,0.75)]">
+      <div className="relative w-full max-w-[460px] h-full overflow-hidden door-perspective bg-transparent shadow-[0_0_90px_rgba(0,0,0,0.55)]">
         {/* Subtle brass center frame rim */}
         <div
-          className="absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-[#d8ad4c]/60 to-transparent z-30 pointer-events-none"
+          className={`absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-[#d8ad4c]/60 to-transparent z-30 pointer-events-none transition-opacity duration-200 ${
+            isOpen ? 'opacity-0' : 'opacity-100'
+          }`}
           aria-hidden="true"
         />
 
@@ -49,6 +51,8 @@ export function TempleDoorGate({config, isOpen, onOpen}: TempleDoorGateProps) {
             <img
               src={config.doorImageUrl}
               alt=""
+              loading="eager"
+              decoding="sync"
               referrerPolicy="no-referrer"
               onError={() => setDoorImgError(true)}
               className="h-full w-full object-cover object-left -scale-x-100"
@@ -68,6 +72,8 @@ export function TempleDoorGate({config, isOpen, onOpen}: TempleDoorGateProps) {
             <img
               src={config.doorImageUrl}
               alt=""
+              loading="eager"
+              decoding="sync"
               referrerPolicy="no-referrer"
               onError={() => setDoorImgError(true)}
               className="h-full w-full object-cover object-left"
@@ -80,7 +86,7 @@ export function TempleDoorGate({config, isOpen, onOpen}: TempleDoorGateProps) {
 
         {/* Center scrim and invitation cover copy */}
         <div
-          className={`relative z-20 flex h-full flex-col items-center justify-center px-7 text-center transition-opacity duration-500 ${
+          className={`relative z-20 flex h-full flex-col items-center justify-center px-7 text-center transition-opacity duration-200 ${
             isOpen ? 'opacity-0' : 'opacity-100'
           }`}
         >

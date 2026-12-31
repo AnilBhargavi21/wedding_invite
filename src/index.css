@@ -102,7 +102,7 @@
 
 .door-panel {
   backface-visibility: hidden;
-  transition: transform 1.45s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+  transition: transform 0.95s cubic-bezier(0.32, 0.72, 0, 1);
   will-change: transform;
 }
 
@@ -125,7 +125,7 @@
 }
 
 .door-gate-fade {
-  transition: opacity 0.65s ease 0.85s, visibility 0.65s ease 0.85s;
+  transition: opacity 0.3s ease 0.72s, background-color 0.2s ease;
 }
 
 /* Soft lantern warm glow */

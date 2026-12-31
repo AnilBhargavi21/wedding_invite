@@ -41,6 +41,9 @@ export function HeroScene({config}: HeroSceneProps) {
           <img
             src={config.gopuramImageUrl}
             alt="Temple gopuram rising over warm dawn clouds"
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover object-[50%_72%]"
