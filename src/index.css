@@ -199,6 +199,54 @@
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
 }
 
+/* Wedding journey stop arrival ripple & marigold burst */
+@keyframes stop-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes stop-spark {
+  0% {
+    transform: translate(-50%, -50%) translate(0, 0) scale(0.7);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--sx), var(--sy)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes brake-pulse {
+  0%, 100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-stop-ripple {
+  animation: stop-ripple 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-stop-ripple-delayed {
+  animation: stop-ripple 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+.animate-stop-spark {
+  animation: stop-spark 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-brake-pulse {
+  animation: brake-pulse 1.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -213,7 +261,11 @@
   .lantern-sway-delayed,
   .sky-drift,
   .cloud-float-left,
-  .cloud-float-right {
+  .cloud-float-right,
+  .animate-stop-ripple,
+  .animate-stop-ripple-delayed,
+  .animate-stop-spark,
+  .animate-brake-pulse {
     animation: none !important;
   }
 }
