@@ -23,13 +23,10 @@ function easeOut(value: number): number {
   return 1 - Math.pow(1 - value, 3);
 }
 
-// Crisp architectural silhouette tracing the Yadagirigutta black-granite & gold vimana gopuram
-// so the mismatched sky corners disappear completely without blurring the carved stone.
-const YADAGIRIGUTTA_CLIP =
-  'polygon(27% 12.5%, 73% 12.5%, 74% 25%, 78% 28%, 79% 35%, 83% 38%, 85% 47%, 90% 50%, 92% 58%, 100% 60%, 100% 100%, 0% 100%, 0% 60%, 8% 58%, 10% 50%, 15% 47%, 17% 38%, 21% 35%, 22% 28%, 26% 25%)';
-
 export function HeroScene({config, revealed = true}: HeroSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const autoScrolledRef = useRef(false);
+  const autoTimerRef = useRef<number | null>(null);
   const [progress, setProgress] = useState(0);
   const [skyError, setSkyError] = useState(false);
   const [archError, setArchError] = useState(false);
@@ -65,6 +62,32 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
         rafId = window.requestAnimationFrame(tick);
       }
       setProgress(current);
+
+      // Reset auto-scroll arm if user scrolls back up to revisit the temple
+      if (current < 0.5) {
+        autoScrolledRef.current = false;
+        if (autoTimerRef.current !== null) {
+          window.clearTimeout(autoTimerRef.current);
+          autoTimerRef.current = null;
+        }
+      }
+
+      // Gently glide straight into #invite after a brief darshanam pause
+      if (current >= 0.9 && !autoScrolledRef.current && autoTimerRef.current === null) {
+        autoTimerRef.current = window.setTimeout(() => {
+          autoTimerRef.current = null;
+          const inviteEl = document.getElementById('invite');
+          const heroEl = sectionRef.current;
+          if (!inviteEl || !heroEl) return;
+          const rect = heroEl.getBoundingClientRect();
+          const maxScroll = Math.max(1, heroEl.offsetHeight - window.innerHeight);
+          const stillNearEnd = -rect.top / maxScroll >= 0.85;
+          if (stillNearEnd && rect.bottom > window.innerHeight * 0.25) {
+            autoScrolledRef.current = true;
+            inviteEl.scrollIntoView({behavior: 'smooth', block: 'start'});
+          }
+        }, 1050);
+      }
     };
 
     const onScroll = () => {
@@ -84,6 +107,10 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (autoTimerRef.current !== null) {
+        window.clearTimeout(autoTimerRef.current);
+        autoTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -99,7 +126,8 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
   const mist = segment(progress, 0.6, 0.94);
   const namesFade = segment(progress, 0.42, 0.64);
   const hintFade = segment(progress, 0, 0.12);
-  const flashOpacity = easeIn(segment(progress, 0.78, 1.0)) * 0.42;
+  const darshanamReveal = easeOut(segment(progress, 0.64, 0.88));
+  const gopuramFade = easeIn(segment(progress, 0.72, 0.92));
 
   const gopuramY = (1 - rise) * 42 - zoom * 16;
   const gopuramScale = 0.96 + rise * 0.08 + zoom * 5.2;
@@ -109,7 +137,7 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
       ref={sectionRef}
       id="hero"
       aria-labelledby="coupleNames"
-      className="relative w-full h-[230svh] bg-[#1a5da3]"
+      className="relative w-full h-[250svh] bg-[#1a5da3]"
     >
       {/* Sticky full-viewport stage */}
       <div className="sticky top-0 h-[100svh] min-h-[600px] w-full overflow-hidden">
@@ -229,6 +257,7 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
           style={{
             transformOrigin: '50% 78%',
             transform: `translate3d(-50%, ${gopuramY}%, 0) scale(${gopuramScale})`,
+            opacity: Math.max(0, 1 - gopuramFade),
             filter: 'drop-shadow(0 -8px 26px rgba(255, 232, 178, 0.35))',
           }}
         >
@@ -241,11 +270,7 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
               fetchPriority="high"
               referrerPolicy="no-referrer"
               onError={() => setArchError(true)}
-              style={{
-                clipPath: YADAGIRIGUTTA_CLIP,
-                WebkitClipPath: YADAGIRIGUTTA_CLIP,
-              }}
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-contain object-bottom"
             />
           ) : (
             <div className="h-full w-full bg-gradient-to-t from-[#2a2826] via-[#4a443b] to-[#d8ad4c]" />
@@ -335,15 +360,37 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
           </a>
         </div>
 
-        {/* Layer 8: Soft golden doorway bloom (subtle 0.42 max so #invite never looks blank!) */}
+        {/* Layer 8: Crisp full-resolution Sri Lakshmi Narasimha Swamy Darshanam inside the Yadagirigutta sanctum */}
         <div
-          className="pointer-events-none absolute inset-0 z-10"
+          className="pointer-events-none absolute inset-0 z-[15] flex flex-col items-center justify-center bg-[#180f0a] will-change-transform"
           style={{
-            opacity: flashOpacity,
-            background: 'radial-gradient(circle at 50% 55%, #fffaf0, #f7e6c6)',
+            opacity: darshanamReveal,
           }}
-          aria-hidden="true"
-        />
+          aria-hidden={darshanamReveal < 0.2}
+        >
+          <div
+            className="relative h-full w-full overflow-hidden will-change-transform"
+            style={{
+              transform: `scale(${0.92 + darshanamReveal * 0.08})`,
+            }}
+          >
+            <img
+              src={GENERATED_ASSETS.lakshmiNarasimha}
+              alt="Sri Lakshmi Narasimha Swamy inside the Yadagirigutta sanctum"
+              loading="eager"
+              decoding="sync"
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#180b06]/90 via-[#180b06]/40 to-transparent"
+              aria-hidden="true"
+            />
+            <p className="absolute inset-x-0 bottom-8 text-center font-display text-[12px] tracking-[0.2em] uppercase text-[#f0c865] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              Sri Lakshmi Narasimha Swamy
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

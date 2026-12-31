@@ -6,21 +6,9 @@ interface InviteArchSceneProps {
   config: WeddingConfig;
 }
 
-function clamp(value: number, min = 0, max = 1): number {
-  return Math.max(min, Math.min(max, value));
-}
-
-function segment(value: number, start: number, end: number): number {
-  return clamp((value - start) / (end - start));
-}
-
-function easeOut(value: number): number {
-  return 1 - Math.pow(1 - value, 3);
-}
-
 export function InviteArchScene({config}: InviteArchSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [progress, setProgress] = useState(0);
+  const [entered, setEntered] = useState(false);
   const [toranFailed, setToranFailed] = useState(false);
   const [pillarFailed, setPillarFailed] = useState(false);
   const [ganapathiFailed, setGanapathiFailed] = useState(false);
@@ -28,63 +16,34 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mq.matches) {
-      setProgress(1);
+      setEntered(true);
       return;
     }
 
-    let current = 0;
-    let target = 0;
-    let rafId = 0;
+    const el = sectionRef.current;
+    if (!el) return;
 
-    // Reveal gracefully as the arch scrolls into view — zero blank sticky dead zone!
-    const computeTarget = () => {
-      const el = sectionRef.current;
-      if (!el) return 0;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      return clamp((vh * 0.92 - rect.top) / (vh * 0.78));
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setEntered(true);
+          observer.disconnect();
+        }
+      },
+      {threshold: 0.2},
+    );
 
-    const tick = () => {
-      rafId = 0;
-      target = computeTarget();
-      const diff = target - current;
-      if (Math.abs(diff) < 0.001) {
-        current = target;
-      } else {
-        current += diff * 0.2;
-        rafId = window.requestAnimationFrame(tick);
-      }
-      setProgress(current);
-    };
-
-    const onScroll = () => {
-      target = computeTarget();
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    current = computeTarget();
-    target = current;
-    setProgress(current);
-
-    window.addEventListener('scroll', onScroll, {passive: true});
-    window.addEventListener('resize', onScroll, {passive: true});
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
-  const lineStyle = (start: number, end: number) => {
-    const p = easeOut(segment(progress, start, end));
-    return {
-      opacity: p,
-      transform: `translate3d(0, ${(1 - p) * 20}px, 0)`,
-    };
-  };
+  // Automatically stagger every line into view once the blessings screen arrives
+  const revealClass = (delayMs: number) => ({
+    className: `transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+      entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+    }`,
+    style: {transitionDelay: entered ? `${delayMs}ms` : '0ms'},
+  });
 
   return (
     <section
@@ -146,8 +105,10 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-20 mix-blend-multiply"
           style={{
-            WebkitMaskImage: 'linear-gradient(to bottom, #000 60%, rgba(0,0,0,0.82) 78%, transparent 100%)',
-            maskImage: 'linear-gradient(to bottom, #000 60%, rgba(0,0,0,0.82) 78%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, #000 60%, rgba(0,0,0,0.82) 78%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to bottom, #000 60%, rgba(0,0,0,0.82) 78%, transparent 100%)',
           }}
         >
           <img
@@ -171,7 +132,7 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
         <ScallopedArchTop fill="#fff7e6" stroke="#c39236" />
         <div className="-mt-1 bg-[#fff7e6] border-x-[2px] border-[#c39236] px-4 pt-1 pb-16 min-h-[420px] flex flex-col items-center justify-center text-center">
           {/* 1. Sacred Lord Ganapathi emblem */}
-          <div style={lineStyle(0.0, 0.22)} className="will-change-transform mb-2">
+          <div {...revealClass(0)} className={`${revealClass(0).className} mb-2`}>
             {!ganapathiFailed ? (
               <img
                 src={GENERATED_ASSETS.ganapathiEmblem}
@@ -190,24 +151,24 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
 
           {/* 2. Opening family blessing */}
           <p
-            style={lineStyle(0.12, 0.34)}
-            className="will-change-transform font-body text-[15.5px] leading-snug text-[#7a4a32]"
+            style={revealClass(200).style}
+            className={`${revealClass(200).className} font-body text-[15.5px] leading-snug text-[#7a4a32]`}
           >
             {config.blessingLine}
           </p>
 
           {/* 3. Invitation line */}
           <p
-            style={lineStyle(0.22, 0.44)}
-            className="will-change-transform mt-1 font-body text-[15.5px] leading-snug text-[#4a2316]"
+            style={revealClass(380).style}
+            className={`${revealClass(380).className} mt-1 font-body text-[15.5px] leading-snug text-[#4a2316]`}
           >
             we warmly invite you to celebrate the wedding of
           </p>
 
           {/* 4. Couple Names in engraved antique gold & vermilion-maroon script */}
           <div
-            style={lineStyle(0.32, 0.58)}
-            className="will-change-transform mt-4 font-display text-[clamp(17px,4.8vw,21px)] leading-[1.18] tracking-[0.06em] uppercase text-[#b8822c] [text-wrap:balance]"
+            style={revealClass(580).style}
+            className={`${revealClass(580).className} mt-4 font-display text-[clamp(17px,4.8vw,21px)] leading-[1.18] tracking-[0.06em] uppercase text-[#b8822c] [text-wrap:balance]`}
           >
             <span className="block">{config.groomName}</span>
             <span className="font-script block my-1 text-[30px] leading-none tracking-normal normal-case text-[#c43a24]">
@@ -217,14 +178,17 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
           </div>
 
           {/* 5. Gold beaded divider */}
-          <div style={lineStyle(0.46, 0.68)} className="will-change-transform w-full my-4">
+          <div
+            style={revealClass(840).style}
+            className={`${revealClass(840).className} w-full my-4`}
+          >
             <LotusDivider color="#c39236" />
           </div>
 
           {/* 6. Wedding Date */}
           <p
-            style={lineStyle(0.54, 0.78)}
-            className="will-change-transform font-display text-[12.5px] tracking-[0.13em] uppercase text-[#5a0b18]"
+            style={revealClass(1000).style}
+            className={`${revealClass(1000).className} font-display text-[12.5px] tracking-[0.13em] uppercase text-[#5a0b18]`}
           >
             {config.heroDateFull}
           </p>

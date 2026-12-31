@@ -53,13 +53,14 @@ export interface WeddingConfig {
 export const GENERATED_ASSETS = {
   templeDoor: './src/assets/images/temple_door_1798719313523.jpg',
   gopuramHero: './src/assets/images/gopuram_hero_1798719313560.jpg',
-  yadagiriguttaArch: './src/assets/images/yadagirigutta_arch_1798722682838.jpg',
+  yadagiriguttaArch: './src/assets/images/yadagirigutta_cutout.webp',
   celestialSky: './src/assets/images/celestial_sky_1798722682011.jpg',
   bananaLeaves: './src/assets/images/banana_leaves_frame_1798723273023.jpg',
   naturalToran: './src/assets/images/natural_toran_1798723271706.jpg',
   naturalClouds: './src/assets/images/natural_clouds_1798723271006.jpg',
   ganapathiEmblem: './src/assets/images/ganapathi_emblem_1798723591157.jpg',
   templePillar: './src/assets/images/temple_pillar_1798723591355.jpg',
+  lakshmiNarasimha: './src/assets/images/narasimha_idol_sanctum_1798724197175.jpg',
   marigoldEvent: './src/assets/images/marigold_event_1798719313937.jpg',
   mandapWedding: './src/assets/images/mandap_wedding_1798719316395.jpg',
   couplePortrait: './src/assets/images/couple_portrait_1798719315661.jpg',
@@ -176,4 +177,4 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   ],
 };
 
-export const STORAGE_KEY = 'royal_temple_wedding_invite_v3';
+export const STORAGE_KEY = 'royal_temple_wedding_invite_v4';
