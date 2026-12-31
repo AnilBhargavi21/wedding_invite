@@ -50,12 +50,12 @@ export interface WeddingConfig {
 }
 
 export const GENERATED_ASSETS = {
-  templeDoor: '/src/assets/images/temple_door_1798719313523.jpg',
-  gopuramHero: '/src/assets/images/gopuram_hero_1798719313560.jpg',
-  marigoldEvent: '/src/assets/images/marigold_event_1798719313937.jpg',
-  mandapWedding: '/src/assets/images/mandap_wedding_1798719316395.jpg',
-  couplePortrait: '/src/assets/images/couple_portrait_1798719315661.jpg',
-  receptionEvening: '/src/assets/images/reception_evening_1798719315577.jpg',
+  templeDoor: './src/assets/images/temple_door_1798719313523.jpg',
+  gopuramHero: './src/assets/images/gopuram_hero_1798719313560.jpg',
+  marigoldEvent: './src/assets/images/marigold_event_1798719313937.jpg',
+  mandapWedding: './src/assets/images/mandap_wedding_1798719316395.jpg',
+  couplePortrait: './src/assets/images/couple_portrait_1798719315661.jpg',
+  receptionEvening: './src/assets/images/reception_evening_1798719315577.jpg',
 } as const;
 
 export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
