@@ -124,15 +124,15 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
 
       {/* Grounded scalloped royal gold-rimmed arch window centered between both pillars */}
       <div
-        className="relative z-10 mx-auto w-[72%] max-w-[330px] pt-[124px] sm:pt-[138px]"
+        className="relative z-10 mx-auto w-[72%] max-w-[330px] pt-[128px] sm:pt-[142px] flex-1 flex flex-col"
         style={{
           filter: 'drop-shadow(0 10px 24px rgba(120, 70, 20, 0.2))',
         }}
       >
         <ScallopedArchTop fill="#fff7e6" stroke="#c39236" />
-        <div className="-mt-1 bg-[#fff7e6] border-x-[2px] border-[#c39236] px-4 pt-1 pb-16 min-h-[420px] flex flex-col items-center justify-center text-center">
+        <div className="-mt-1 flex-1 bg-[#fff7e6] border-x-[2px] border-[#c39236] px-4 pt-0 pb-20 min-h-[500px] flex flex-col items-center justify-start text-center">
           {/* 1. Sacred simple Lord Ganesh icon (pure transparent WebP, blends seamlessly) */}
-          <div {...revealClass(0)} className={`${revealClass(0).className} mb-3`}>
+          <div {...revealClass(0)} className={`${revealClass(0).className} -mt-3 mb-2.5`}>
             {!ganapathiFailed ? (
               <img
                 src={GENERATED_ASSETS.ganapathiEmblem}
@@ -152,7 +152,7 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
           {/* 2. Opening family blessing */}
           <p
             style={revealClass(200).style}
-            className={`${revealClass(200).className} font-body text-[15.5px] leading-snug text-[#7a4a32]`}
+            className={`${revealClass(200).className} font-body text-[15px] leading-snug text-[#7a4a32] [text-wrap:balance]`}
           >
             {config.blessingLine}
           </p>
@@ -160,7 +160,7 @@ export function InviteArchScene({config}: InviteArchSceneProps) {
           {/* 3. Invitation line */}
           <p
             style={revealClass(380).style}
-            className={`${revealClass(380).className} mt-1 font-body text-[15.5px] leading-snug text-[#4a2316]`}
+            className={`${revealClass(380).className} mt-1.5 font-body text-[15px] leading-snug text-[#4a2316] [text-wrap:balance]`}
           >
             we warmly invite you to celebrate the wedding of
           </p>

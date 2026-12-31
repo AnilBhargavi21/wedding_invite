@@ -134,9 +134,9 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
   const flashOpacity = easeIn(segment(progress, 0.93, 1.0)) * 0.18;
 
   // Silky GPU-only crossfade inside the inner golden arch (never animates CSS filter):
-  // Distant view stays softly veiled/blurred inside the golden light; zooming reveals crisp darshanam well before auto-scroll.
-  const idolClarity = smoothstep(segment(progress, 0.4, 0.82));
-  const goldenVeilOpacity = (1 - idolClarity) * 0.62;
+  // Distant view stays gently softened with a clear outline inside warm light; zooming sharpens smoothly into full darshanam.
+  const idolClarity = smoothstep(segment(progress, 0.36, 0.78));
+  const goldenVeilOpacity = (1 - idolClarity) * 0.22;
 
   const gopuramY = (1 - rise) * 40;
   const gopuramRiseToCenter = -zoom * 36;
@@ -302,7 +302,7 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
                   height: '9.11%',
                 }}
               >
-                {/* Static soft-blurred base layer (GPU-friendly, never re-blurred per frame) */}
+                {/* Static lightly-softened base layer so the idol & arch outline stays gently visible from afar */}
                 <img
                   src={GENERATED_ASSETS.lakshmiNarasimha}
                   alt=""
@@ -312,8 +312,7 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
                   referrerPolicy="no-referrer"
                   className="absolute inset-0 h-full w-full object-cover"
                   style={{
-                    filter: 'blur(2.5px) brightness(1.06)',
-                    opacity: 1 - idolClarity,
+                    filter: 'blur(0.7px) brightness(1.03)',
                   }}
                 />
                 {/* Crisp Yadadri Sri Lakshmi Narasimha Swamy layer fading in smoothly via pure GPU opacity */}
@@ -325,7 +324,7 @@ export function HeroScene({config, revealed = true}: HeroSceneProps) {
                   referrerPolicy="no-referrer"
                   className="absolute inset-0 h-full w-full object-cover will-change-[opacity]"
                   style={{
-                    opacity: idolClarity,
+                    opacity: 0.22 + idolClarity * 0.78,
                   }}
                 />
                 {/* Warm distant golden lamp veil that gently parts as you enter the sanctum */}

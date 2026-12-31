@@ -1,8 +1,9 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {CalendarPlus, MapPin} from 'lucide-react';
 import type {WeddingConfig, WeddingEvent} from '../types/wedding';
 import {downloadEventIcs, isSafeHttpUrl} from '../utils/calendar';
 import {LotusDivider} from './OrnamentalSvg';
+import {JourneyBusTracker} from './JourneyBusTracker';
 
 interface CelebrationsSectionProps {
   config: WeddingConfig;
@@ -134,6 +135,7 @@ function EventCard({
 
 export function CelebrationsSection({config, onSelectPhoto}: CelebrationsSectionProps) {
   const coupleLabel = `${config.groomName} & ${config.brideName}`;
+  const eventsListRef = useRef<HTMLDivElement>(null);
 
   return (
     <section
@@ -154,15 +156,19 @@ export function CelebrationsSection({config, onSelectPhoto}: CelebrationsSection
         </p>
       </div>
 
-      <div className="mt-10 space-y-7">
-        {config.events.map((event) => (
-          <EventCard
-            key={event.id}
-            event={event}
-            coupleLabel={coupleLabel}
-            onSelectPhoto={onSelectPhoto}
-          />
-        ))}
+      <div ref={eventsListRef} className="relative mt-9">
+        <JourneyBusTracker containerRef={eventsListRef} />
+
+        <div className="space-y-7">
+          {config.events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              coupleLabel={coupleLabel}
+              onSelectPhoto={onSelectPhoto}
+            />
+          ))}
+        </div>
       </div>
 
       {config.timezoneNote && (
