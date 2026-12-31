@@ -12,6 +12,7 @@ import {
 } from './types/wedding';
 import {TempleDoorGate} from './components/TempleDoorGate';
 import {HeroScene} from './components/HeroScene';
+import {InviteArchScene} from './components/InviteArchScene';
 import {CelebrationsSection} from './components/CelebrationsSection';
 import {CoupleArchSection} from './components/CoupleArchSection';
 import {VenuesSection} from './components/VenuesSection';
@@ -98,7 +99,9 @@ export default function App() {
 
       {/* Centered portrait royal invitation scroll column */}
       <main className="relative w-full max-w-[460px] bg-[#fff4de] shadow-[0_0_90px_rgba(0,0,0,0.55)] overflow-x-clip">
-        <HeroScene config={config} />
+        <HeroScene config={config} revealed={doorsOpen} />
+
+        <InviteArchScene config={config} />
 
         <CelebrationsSection
           config={config}
